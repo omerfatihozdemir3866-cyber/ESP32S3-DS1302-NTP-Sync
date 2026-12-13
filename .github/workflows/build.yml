@@ -23,7 +23,7 @@ jobs:
         board: [esp32s3, deneyapkartv2]
         lang: [LANG_EN, LANG_TR]
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - uses: arduino/setup-arduino-cli@v2
 
