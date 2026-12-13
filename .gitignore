@@ -1,0 +1,15 @@
+# Your settings (Wi-Fi password) / Kişisel ayarlar (Wi-Fi şifresi)
+config.h
+
+# Build output / Derleme çıktısı
+build/
+*.bin
+*.elf
+*.map
+
+# Editors and OS / Editör ve işletim sistemi
+.vscode/
+.idea/
+Thumbs.db
+desktop.ini
+.DS_Store

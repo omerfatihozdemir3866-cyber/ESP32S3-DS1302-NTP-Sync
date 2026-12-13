@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 340" width="720" height="340" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+  <title>DS1302 to ESP32-S3 wiring</title>
+  <rect width="720" height="340" rx="14" fill="#f8fafc"/>
+
+  <!-- ESP32-S3 board -->
+  <rect x="40" y="50" width="240" height="240" rx="12" fill="#1e293b"/>
+  <text x="160" y="85" fill="#f8fafc" font-size="18" font-weight="600" text-anchor="middle">ESP32-S3</text>
+  <text x="160" y="106" fill="#94a3b8" font-size="12" text-anchor="middle">Deneyap Kart v2</text>
+  <rect x="100" y="125" width="120" height="70" rx="6" fill="#334155"/>
+  <text x="160" y="165" fill="#cbd5e1" font-size="12" text-anchor="middle">ESP32-S3 module</text>
+
+  <!-- DS1302 module -->
+  <rect x="470" y="80" width="210" height="190" rx="12" fill="#0f766e"/>
+  <text x="575" y="112" fill="#f0fdfa" font-size="18" font-weight="600" text-anchor="middle">DS1302</text>
+  <text x="575" y="132" fill="#99f6e4" font-size="12" text-anchor="middle">RTC module</text>
+  <circle cx="575" cy="200" r="34" fill="#cbd5e1" stroke="#94a3b8" stroke-width="2"/>
+  <text x="575" y="204" fill="#334155" font-size="12" text-anchor="middle">CR2032</text>
+
+  <!-- wires: y positions 150,180,210,240,270 mapped to pins -->
+  <g stroke-width="3" fill="none" stroke-linecap="round">
+    <path d="M280 140 H470" stroke="#dc2626"/>
+    <path d="M280 170 H470" stroke="#111827"/>
+    <path d="M280 200 H470" stroke="#2563eb"/>
+    <path d="M280 230 H470" stroke="#16a34a"/>
+    <path d="M280 260 H470" stroke="#d97706"/>
+  </g>
+
+  <g font-size="13" fill="#0f172a">
+    <!-- board side labels -->
+    <text x="270" y="145" text-anchor="end" fill="#f8fafc">3V3</text>
+    <text x="270" y="175" text-anchor="end" fill="#f8fafc">GND</text>
+    <text x="270" y="205" text-anchor="end" fill="#f8fafc">GPIO10 · D13</text>
+    <text x="270" y="235" text-anchor="end" fill="#f8fafc">GPIO9 · D14</text>
+    <text x="270" y="265" text-anchor="end" fill="#f8fafc">GPIO8 · D15</text>
+    <!-- module side labels -->
+    <text x="480" y="145" fill="#f0fdfa">VCC</text>
+    <text x="480" y="175" fill="#f0fdfa">GND</text>
+    <text x="480" y="205" fill="#f0fdfa">CLK</text>
+    <text x="480" y="235" fill="#f0fdfa">DAT</text>
+    <text x="480" y="265" fill="#f0fdfa">RST</text>
+  </g>
+
+  <text x="360" y="320" font-size="13" fill="#b91c1c" text-anchor="middle">VCC = 3.3 V (not 5 V)</text>
+  <text x="360" y="30" font-size="14" fill="#334155" text-anchor="middle" font-weight="600">Wiring · Bağlantı</text>
+</svg>

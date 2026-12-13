@@ -1,0 +1,57 @@
+name: Build
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  compile:
+    name: ${{ matrix.board }} (${{ matrix.lang }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        board: [esp32s3, deneyapkartv2]
+        lang: [LANG_EN, LANG_TR]
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: arduino/setup-arduino-cli@v2
+
+      - name: Cache board package
+        uses: actions/cache@v4
+        with:
+          path: ~/.arduino15
+          key: arduino15-esp32-3.3.6
+
+      - name: Install esp32 core
+        run: |
+          URL=https://espressif.github.io/arduino-esp32/package_esp32_index.json
+          arduino-cli core update-index --additional-urls "$URL"
+          arduino-cli core install esp32:esp32@3.3.6 --additional-urls "$URL"
+
+      - name: Create config.h from the example
+        run: |
+          sed "s/LANG_EN$/${{ matrix.lang }}/" DS1302_NTP_Sync/config.example.h > DS1302_NTP_Sync/config.h
+
+      - name: Compile
+        run: |
+          arduino-cli compile --fqbn esp32:esp32:${{ matrix.board }} \
+            --warnings all --output-dir out DS1302_NTP_Sync
+
+      - name: Upload firmware
+        if: matrix.lang == 'LANG_EN'
+        uses: actions/upload-artifact@v4
+        with:
+          name: firmware-${{ matrix.board }}
+          path: out/DS1302_NTP_Sync.ino.merged.bin
+          retention-days: 30
