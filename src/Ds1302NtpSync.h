@@ -29,7 +29,8 @@ class Ds1302NtpSync {
 
   // Writes system time to the module exactly when the next second begins and
   // turns the trickle charger off. Blocks for up to 1.2 s. Returns false if
-  // system time has not been set. The optional outputs give the written time
+  // the time is unsupported or a clock jump prevents alignment. On a jump
+  // the RTC is restarted and should be synced again. Outputs give the written time
   // and how late after the second boundary the write began.
   bool sync(struct tm *written = nullptr, long *latencyUs = nullptr);
 

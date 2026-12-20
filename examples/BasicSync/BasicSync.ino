@@ -23,7 +23,7 @@ void setup() {
   WiFi.begin(WIFI_SSID, WIFI_PASSWORD);
   ntpSync.beginNtp("UTC0");   // your POSIX time zone, for example "<+03>-3"
   if (ntpSync.waitForNtp() && ntpSync.sync()) Serial.println("Clock set");
-  else Serial.println("No internet time, the module was not changed");
+  else Serial.println("Sync failed. Check network and system time.");
 }
 
 void loop() {

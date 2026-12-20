@@ -101,14 +101,14 @@ static void printHelp() {
                      "  Commands:  s = sync again   h = help"));
 }
 
-static void syncAndReport() {
+static bool syncAndReport() {
   Serial.println(TXT("3) Saat modüle yazılıyor", "3) Setting the module"));
   struct tm written;
   long latencyUs = 0;
   if (!ntpSync.sync(&written, &latencyUs)) {
-    Serial.println(TXT("  !! Sistem saati ayarlı değil, modüle yazılmadı.",
-                       "  !! System time is not set, the module was not changed."));
-    return;
+    Serial.println(TXT("  !! Saat eşitlenemedi. Sistem saatini kontrol edin.",
+                       "  !! Sync failed. Check system time."));
+    return false;
   }
   Serial.print(TXT("  Modüle yazıldı: ", "  Written to module: "));
   printTime(written);
@@ -121,6 +121,7 @@ static void syncAndReport() {
   } else {
     Serial.println(TXT("  !! Modül saati ilerlemiyor. Kabloları kontrol edin.",
                        "  !! The module clock is not running. Check the wiring."));
+    return false;
   }
   line();
   Serial.printf(TXT("Fark her %d sn ölçülür. 15 dk sonra günlük kayma da gösterilir.\n",
@@ -129,6 +130,7 @@ static void syncAndReport() {
   printHelp();
   line();
   lastMeasureAt = millis();
+  return true;
 }
 
 void setup() {
@@ -141,13 +143,16 @@ void setup() {
   Serial.printf("  DS1302 NTP Sync v%s  —  ESP32\n", DS1302_NTP_SYNC_VERSION);
   line();
 
+}
+
+static bool initializeClock() {
   Serial.print(TXT("0) Modül bağlantısı: ", "0) Module connection: "));
   if (!rtc.isConnected()) {
     Serial.println(TXT("YOK", "NOT FOUND"));
     Serial.printf(TXT("   Kontrol edin: CLK->GPIO%d  DAT->GPIO%d  RST->GPIO%d  VCC->3.3V  GND->GND\n",
                       "   Check: CLK->GPIO%d  DAT->GPIO%d  RST->GPIO%d  VCC->3.3V  GND->GND\n"),
                   DS1302_CLK_PIN, DS1302_DAT_PIN, DS1302_RST_PIN);
-    return;
+    return false;
   }
   Serial.println(TXT("TAMAM", "OK"));
   rtc.disableTrickleCharger();
@@ -158,30 +163,36 @@ void setup() {
   else Serial.println(TXT("ayarlı değil / durmuş", "not set / halted"));
 
   Serial.println(TXT("1) Wi-Fi'ye bağlanılıyor", "1) Connecting to Wi-Fi"));
-  if (!connectWiFi()) {
+  if (WiFi.status() != WL_CONNECTED && !connectWiFi()) {
     Serial.println(TXT("   Ağ adını ve şifreyi dosyanın başında kontrol edin (yalnızca 2,4 GHz).",
                        "   Check the network name and password at the top of the file (2.4 GHz only)."));
-    return;
+    return false;
   }
 
   Serial.println(TXT("2) İnternet saati alınıyor (NTP)", "2) Getting internet time (NTP)"));
   ntpSync.beginNtp(TIME_ZONE, NTP_SERVER_1, NTP_SERVER_2);
   if (!ntpSync.waitForNtp()) {
     Serial.println(TXT("   Saat sunucusuna ulaşılamadı.", "   Could not reach the time server."));
-    return;
+    return false;
   }
   Serial.println(TXT("   Alındı", "   Received"));
 
-  syncAndReport();
-  ready = true;
+  return syncAndReport();
 }
 
 void loop() {
-  if (!ready) { delay(1000); return; }
+  if (!ready) {
+    ready = initializeClock();
+    if (!ready) {
+      Serial.println(TXT("30 saniye sonra yeniden denenecek.", "Retrying in 30 seconds."));
+      delay(30000);
+    }
+    return;
+  }
 
   if (Serial.available()) {
     char c = Serial.read();
-    if (c == 's' || c == 'S') syncAndReport();
+    if (c == 's' || c == 'S') ready = syncAndReport();
     else if (c == 'h' || c == 'H' || c == '?') printHelp();
   }
 

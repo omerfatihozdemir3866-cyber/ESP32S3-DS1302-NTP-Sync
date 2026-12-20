@@ -14,6 +14,16 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  registers:
+    name: RTC register tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Run simulated DS1302 transactions
+        run: |
+          g++ -std=c++11 -Wall -Wextra -Werror -Itests/host -Isrc src/Ds1302Rtc.cpp tests/host/rtc.cpp -o /tmp/test-rtc
+          /tmp/test-rtc
+
   lint:
     name: Arduino library rules
     runs-on: ubuntu-latest

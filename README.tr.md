@@ -55,6 +55,12 @@
 
 **PlatformIO:** `lib_deps` içine `https://github.com/omerfatihozdemir3866-cyber/ESP32S3-DS1302-NTP-Sync.git` ekle. Bu yol denenmedi; arduino-esp32 3.x kullanan bir platform gerekir.
 
+## 1.x sürümünden geçiş
+
+**Dosya → Örnekler → DS1302_NTP_Sync → SyncAndMeasure** yolundan örneği aç ve kişisel bir kopya kaydet. Eski config.h ayarlarını kopyanın başındaki sabitlere taşı. Wi-Fi bilgilerini GitHub'a gönderme.
+
+SyncAndMeasure açılışta hata alırsa 30 saniye sonra yeniden dener. Yazma sırasında sistem saati aniden değişirse sync() modülü yeniden başlatıp false döndürebilir. Sistem saati kararlı hâle geldiğinde tekrar dene. Sürücü 2024–2099 arasındaki geçerli tarihleri ve 24 saat biçimini kabul eder. Yazarken ve çevrimdışı geri yüklerken aynı saat dilimini kullan.
+
 ## Hızlı başlangıç
 
 ```cpp

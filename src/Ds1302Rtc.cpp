@@ -21,6 +21,8 @@ constexpr uint8_t CMD_CLOCK_BURST_READ = 0xBF;
 uint8_t toBcd(uint8_t v) { return ((v / 10) << 4) | (v % 10); }
 uint8_t fromBcd(uint8_t b) { return (b >> 4) * 10 + (b & 0x0F); }
 
+bool validBcd(uint8_t b) { return (b & 0x0F) <= 9 && (b >> 4) <= 9; }
+
 }  // namespace
 
 Ds1302Rtc::Ds1302Rtc(uint8_t clkPin, uint8_t datPin, uint8_t rstPin)
@@ -35,15 +37,22 @@ void Ds1302Rtc::begin() {
 }
 
 bool Ds1302Rtc::isConnected() {
+  const uint8_t protect = readReg(REG_WRITE_PROTECT) & 0x80;
   writeReg(REG_WRITE_PROTECT, 0x00);
   const uint8_t original = readReg(REG_RAM0);
   const uint8_t patterns[] = {0xA5, 0x5A, 0xFF, 0x00};
+  bool ok = true;
   for (uint8_t p : patterns) {
     writeReg(REG_RAM0, p);
-    if (readReg(REG_RAM0) != p) return false;
+    if (readReg(REG_RAM0) != p) {
+      ok = false;
+      break;
+    }
   }
   writeReg(REG_RAM0, original);
-  return true;
+  const bool restored = readReg(REG_RAM0) == original;
+  writeReg(REG_WRITE_PROTECT, protect);
+  return ok && restored;
 }
 
 bool Ds1302Rtc::read(struct tm &time) {
@@ -53,7 +62,17 @@ bool Ds1302Rtc::read(struct tm &time) {
   for (uint8_t &b : r) b = readByte();
   deselect();
 
-  if ((r[0] & 0x80) || (r[2] & 0x80)) return false;   // halted / 12-hour mode
+  for (uint8_t value : r) {
+    if (!validBcd(value)) return false;
+  }
+  // Reject halted/12-hour mode, reserved bits and invalid weekdays.
+  if (r[0] > 0x59 || r[1] > 0x59 || r[2] > 0x23 || r[3] > 0x31 ||
+      r[4] < 1 || r[4] > 0x12 || r[5] < 1 || r[5] > 7 || r[6] < 0x24) return false;
+  constexpr uint8_t days[] = {31,28,31,30,31,30,31,31,30,31,30,31};
+  const int month = fromBcd(r[4]);
+  // The supported interval (2024-2099) has no century exceptions.
+  const bool leapDay = month == 2 && fromBcd(r[6]) % 4 == 0;
+  if (!r[3] || fromBcd(r[3]) > days[month - 1] + leapDay) return false;
   memset(&time, 0, sizeof(time));
   time.tm_sec = fromBcd(r[0] & 0x7F);
   time.tm_min = fromBcd(r[1] & 0x7F);
@@ -63,9 +82,7 @@ bool Ds1302Rtc::read(struct tm &time) {
   time.tm_wday = (r[5] & 0x07) % 7;                    // chip: 1 = Monday ... 7 = Sunday
   time.tm_year = 100 + fromBcd(r[6]);
   time.tm_isdst = -1;
-  return time.tm_year >= 124 && time.tm_mon >= 0 && time.tm_mon < 12 &&
-         time.tm_mday >= 1 && time.tm_mday <= 31 && time.tm_hour < 24 &&
-         time.tm_min < 60 && time.tm_sec < 60;
+  return true;
 }
 
 void Ds1302Rtc::set(const struct tm &time) {

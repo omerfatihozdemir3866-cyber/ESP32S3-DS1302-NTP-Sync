@@ -55,6 +55,12 @@ Most DS1302 examples set the clock to "about now": they write the time whenever 
 
 **PlatformIO:** add `https://github.com/omerfatihozdemir3866-cyber/ESP32S3-DS1302-NTP-Sync.git` to `lib_deps`. This has not been tested; it needs a platform with arduino-esp32 3.x.
 
+## Upgrading from 1.x
+
+Open **File → Examples → DS1302_NTP_Sync → SyncAndMeasure** and save a personal copy. Move your settings from the old config.h into the constants at the top of that copy. Keep credentials out of your commits.
+
+SyncAndMeasure retries startup failures after 30 seconds. If system time jumps during a write, sync() may return false after restarting the module. Retry once system time is stable. The driver accepts valid 24-hour dates in 2024–2099. Use the same time zone for writing and offline recovery.
+
 ## Quick start
 
 ```cpp

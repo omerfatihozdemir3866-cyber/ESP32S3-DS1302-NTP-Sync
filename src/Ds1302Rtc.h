@@ -16,8 +16,8 @@ class Ds1302Rtc {
   // original byte. false = wiring problem or no module.
   bool isConnected();
 
-  // Reads local time. false = clock halted, 12-hour mode or a date that was
-  // never set (before 2024).
+  // Reads 24-hour local time. Rejects halted clocks, invalid register data
+  // and dates outside 2024-2099.
   bool read(struct tm &time);
 
   // Sets the clock right away. For a write aligned to the start of a second,

@@ -48,16 +48,24 @@ bool Ds1302NtpSync::sync(struct tm *written, long *latencyUs) {
   // Leave at least 100 ms for prepare()
   const time_t target = tv.tv_sec + (tv.tv_usec > 900000 ? 2 : 1);
   struct tm t;
-  localtime_r(&target, &t);
+  if (!localtime_r(&target, &t) || t.tm_year < 124 || t.tm_year > 199) return false;
 
   rtc_.disableTrickleCharger();
   rtc_.prepare(t);
+  const int64_t deadline = esp_timer_get_time() + 1200000;
   do {
     gettimeofday(&tv, nullptr);
+    if (tv.tv_sec < target && esp_timer_get_time() >= deadline) {
+      // A backwards system clock adjustment must never leave the RTC halted.
+      rtc_.start(t.tm_sec);
+      hasFirst_ = false;
+      return false;
+    }
   } while (tv.tv_sec < target);   // wait for the boundary
   rtc_.start(t.tm_sec);
 
   hasFirst_ = false;
+  if (tv.tv_sec != target) return false;
   if (written) *written = t;
   if (latencyUs) *latencyUs = (long)(tv.tv_sec - target) * 1000000L + (long)tv.tv_usec;
   return true;
@@ -105,5 +113,7 @@ bool Ds1302NtpSync::restoreSystemTime(const char *timeZone) {
   if (!waitForTick() || !rtc_.read(t)) return false;
   struct timeval tv = {};
   tv.tv_sec = mktime(&t);
-  return settimeofday(&tv, nullptr) == 0;
+  if (tv.tv_sec == (time_t)-1 || settimeofday(&tv, nullptr) != 0) return false;
+  hasFirst_ = false;
+  return true;
 }
