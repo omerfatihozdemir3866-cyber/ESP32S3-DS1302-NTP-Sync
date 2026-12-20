@@ -8,7 +8,7 @@
 ![Kart](https://img.shields.io/badge/kart-ESP32--S3-E7352C)
 ![Çekirdek](https://img.shields.io/badge/arduino--esp32-3.x-00979D)
 ![Kütüphane](https://img.shields.io/badge/k%C3%BCt%C3%BCphane-gerekmez-brightgreen)
-![Lisans](https://img.shields.io/badge/lisans-t%C3%BCm%20haklar%C4%B1%20sakl%C4%B1d%C4%B1r-lightgrey)
+![Lisans](https://img.shields.io/badge/lisans-MIT-blue)
 
 [English](README.md) · **Türkçe**
 
@@ -121,4 +121,4 @@ Modül 2026-12-13 19:04:29 | fark   -69 ms | kayma günde +8.7 sn (+101 ppm, 0.3
 
 ## Lisans
 
-Telif hakkı © 2026 [omerfatihozdemir3866-cyber](https://github.com/omerfatihozdemir3866-cyber). **Tüm hakları saklıdır.** Ayrıntılar için [LICENSE](LICENSE).
+Telif hakkı © 2026 [omerfatihozdemir3866-cyber](https://github.com/omerfatihozdemir3866-cyber). [MIT Lisansı](LICENSE) ile yayınlanmıştır.

@@ -8,7 +8,7 @@
 ![Board](https://img.shields.io/badge/board-ESP32--S3-E7352C)
 ![Core](https://img.shields.io/badge/arduino--esp32-3.x-00979D)
 ![Libraries](https://img.shields.io/badge/libraries-none-brightgreen)
-![License](https://img.shields.io/badge/license-all%20rights%20reserved-lightgrey)
+![License](https://img.shields.io/badge/license-MIT-blue)
 
 **English** · [Türkçe](README.tr.md)
 
@@ -121,4 +121,4 @@ Made by [omerfatihozdemir3866-cyber](https://github.com/omerfatihozdemir3866-cyb
 
 ## License
 
-Copyright © 2026 [omerfatihozdemir3866-cyber](https://github.com/omerfatihozdemir3866-cyber). **All rights reserved.** See [LICENSE](LICENSE).
+Copyright © 2026 [omerfatihozdemir3866-cyber](https://github.com/omerfatihozdemir3866-cyber). Released under the [MIT License](LICENSE).
