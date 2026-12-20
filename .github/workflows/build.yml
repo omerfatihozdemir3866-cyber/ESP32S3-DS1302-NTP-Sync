@@ -14,6 +14,27 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  registers:
+    name: RTC register tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Run simulated DS1302 transactions
+        run: |
+          g++ -std=c++11 -Wall -Wextra -Werror -Itests/host -Isrc src/Ds1302Rtc.cpp tests/host/rtc.cpp -o /tmp/test-rtc
+          /tmp/test-rtc
+
+  lint:
+    name: Arduino library rules
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: arduino/arduino-lint-action@v2
+        with:
+          project-type: library
+          library-manager: submit
+
   compile:
     name: ${{ matrix.board }} (${{ matrix.lang }})
     runs-on: ubuntu-latest
@@ -39,19 +60,25 @@ jobs:
           arduino-cli core update-index --additional-urls "$URL"
           arduino-cli core install esp32:esp32@3.3.6 --additional-urls "$URL"
 
-      - name: Create config.h from the example
+      - name: Select the language
         run: |
-          sed "s/LANG_EN$/${{ matrix.lang }}/" DS1302_NTP_Sync/config.example.h > DS1302_NTP_Sync/config.h
+          sed -i -E "s/^(#define LANGUAGE +)LANG_EN$/\1${{ matrix.lang }}/" examples/SyncAndMeasure/SyncAndMeasure.ino
+          grep -qE "^#define LANGUAGE +${{ matrix.lang }}$" examples/SyncAndMeasure/SyncAndMeasure.ino
 
-      - name: Compile
+      - name: Compile all examples
         run: |
-          arduino-cli compile --fqbn esp32:esp32:${{ matrix.board }} \
-            --warnings all --output-dir out DS1302_NTP_Sync
+          for E in examples/*/; do
+            N=$(basename "$E")
+            echo "::group::$N"
+            arduino-cli compile --fqbn esp32:esp32:${{ matrix.board }} --library . \
+              --warnings all --output-dir "out/$N" "$E"
+            echo "::endgroup::"
+          done
 
       - name: Upload firmware
         if: matrix.lang == 'LANG_EN'
         uses: actions/upload-artifact@v7
         with:
           name: firmware-${{ matrix.board }}
-          path: out/DS1302_NTP_Sync.ino.merged.bin
+          path: out/SyncAndMeasure/SyncAndMeasure.ino.merged.bin
           retention-days: 30

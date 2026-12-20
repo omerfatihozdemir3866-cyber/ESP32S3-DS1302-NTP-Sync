@@ -1,13 +1,13 @@
 <div align="center">
 
-# ESP32-S3 için DS1302 NTP Saat Ayarlayıcı
+# DS1302 NTP Sync
 
-**DS1302 saat modülünü internet saatiyle milisaniye hassasiyetinde ayarlar, sonra ne kadar kaydığını ölçer.**
+**ESP32 için Arduino kütüphanesi: DS1302 saat modülünü internet saatiyle milisaniye hassasiyetinde ayarlar, sonra ne kadar kaydığını ölçer.**
 
 [![Derleme](https://github.com/omerfatihozdemir3866-cyber/ESP32S3-DS1302-NTP-Sync/actions/workflows/build.yml/badge.svg)](https://github.com/omerfatihozdemir3866-cyber/ESP32S3-DS1302-NTP-Sync/actions/workflows/build.yml)
 ![Kart](https://img.shields.io/badge/kart-ESP32--S3-E7352C)
 ![Çekirdek](https://img.shields.io/badge/arduino--esp32-3.x-00979D)
-![Kütüphane](https://img.shields.io/badge/k%C3%BCt%C3%BCphane-gerekmez-brightgreen)
+![Bağımlılık](https://img.shields.io/badge/ba%C4%9F%C4%B1ml%C4%B1l%C4%B1k-yok-brightgreen)
 ![Lisans](https://img.shields.io/badge/lisans-MIT-blue)
 
 [English](README.md) · **Türkçe**
@@ -18,20 +18,19 @@
 
 ## Neden
 
-Çoğu DS1302 örneği saati "aşağı yukarı şimdi"ye ayarlar. Kod saati hangi anda çalışırsa o anda yazar. Bu yüzden modül daha kaymaya başlamadan bir saniyeye kadar geride ya da ileride olabilir. Bu kod:
+Çoğu DS1302 örneği saati "aşağı yukarı şimdi"ye ayarlar. Kod saati hangi anda çalışırsa o anda yazar. Bu yüzden modül daha kaymaya başlamadan bir saniyeye kadar geride ya da ileride olabilir. Bu kütüphane:
 
-1. Wi-Fi üzerinden NTP sunucularından kesin saati alır.
+1. NTP sunucularından kesin saati alır.
 2. DS1302'yi durdurur; tarihi, saati ve dakikayı önceden yazar. Sonra **bir sonraki saniyenin başlamasını** bekler ve saniyeyi tam o anda yazar. Saniyeyi yazmak saati de yeniden başlatır.
-3. Modül ile NTP arasındaki farkı her 10 saniyede bir **milisaniye** olarak ölçer.
+3. Modül ile NTP arasındaki farkı **milisaniye** olarak ölçer.
 4. 15 dakika sonra modülün **günlük kaymasını** (saniye/gün ve ppm) hesaplar. Böylece kristalinin ne kadar iyi olduğunu öğrenirsin.
 
 ## Özellikler
 
-- **Kütüphane gerekmez.** İçinde küçük bir 3 telli DS1302 sürücüsü var.
-- **Türkçe veya İngilizce** seri monitör çıktısı; dil `config.h` içinde seçilir.
+- **Başka kütüphane gerekmez.** İçinde küçük bir 3 telli DS1302 sürücüsü var.
+- **İnternetsiz çalışır.** İnternet yokken ESP32'nin saati modülden başlatılabilir.
 - **Bağlantı testi.** Kod çipin RAM'ine yazıp geri okur; kablo hatası hemen anlaşılır.
 - **Şarj devresi kapalı.** Bu, şarj edilemeyen CR2032 pili korur.
-- **İstediğin an yeniden ayarlama.** Seri monitörden `s` gönder.
 - Her POSIX saat dilimi kullanılabilir; varsayılan Türkiye (UTC+3).
 
 ## Bağlantı
@@ -48,23 +47,87 @@
 
 > [!IMPORTANT]
 > Modülü **5 V'a değil 3,3 V'a** bağla. ESP32-S3 pinleri 5 V'a dayanıklı değildir.
-> Boştaki herhangi bir GPIO kullanılabilir; pinleri `config.h` içinde değiştir.
+> Boştaki herhangi bir GPIO kullanılabilir. Kod ESP32-S3'te denendi; diğer ESP32'lerde de çalışması beklenir ama denenmedi.
 
 ## Kurulum
 
-1. Arduino IDE'de **esp32** kart paketini (3.x) kur.
-2. `DS1302_NTP_Sync/DS1302_NTP_Sync.ino` dosyasını aç.
-3. `config.example.h` dosyasını aynı klasöre **`config.h`** adıyla kopyala. Wi-Fi adını ve şifresini yaz, saat dilimini seç ve dili `LANG_TR` yap.
-4. Kartını seç (örneğin *ESP32S3 Dev Module* veya *Deneyap Kart v2*) ve yükle.
-5. Seri monitörü **115200 baud** hızında aç.
+**Arduino IDE:** bu depoyu *Code → Download ZIP* ile indir, sonra *Taslak → Kütüphane Ekle → .ZIP Kitaplığı Ekle*'yi seç. **esp32** kart paketi (3.x) de kurulu olmalı.
 
-`config.h` git tarafından yok sayılır; Wi-Fi şifren hiçbir depoya gitmez.
+**PlatformIO:** `lib_deps` içine `https://github.com/omerfatihozdemir3866-cyber/ESP32S3-DS1302-NTP-Sync.git` ekle. Bu yol denenmedi; arduino-esp32 3.x kullanan bir platform gerekir.
 
-## Örnek çıktı
+## 1.x sürümünden geçiş
+
+**Dosya → Örnekler → DS1302_NTP_Sync → SyncAndMeasure** yolundan örneği aç ve kişisel bir kopya kaydet. Eski config.h ayarlarını kopyanın başındaki sabitlere taşı. Wi-Fi bilgilerini GitHub'a gönderme.
+
+SyncAndMeasure açılışta hata alırsa 30 saniye sonra yeniden dener. Yazma sırasında sistem saati aniden değişirse sync() modülü yeniden başlatıp false döndürebilir. Sistem saati kararlı hâle geldiğinde tekrar dene. Sürücü 2024–2099 arasındaki geçerli tarihleri ve 24 saat biçimini kabul eder. Yazarken ve çevrimdışı geri yüklerken aynı saat dilimini kullan.
+
+## Hızlı başlangıç
+
+```cpp
+#define WIFI_SSID      "your-wifi-name"
+#define WIFI_PASSWORD  "your-wifi-password"
+#define DS1302_CLK_PIN 10
+#define DS1302_DAT_PIN 9
+#define DS1302_RST_PIN 8
+
+#include <DS1302_NTP_Sync.h>
+#include <WiFi.h>
+
+Ds1302Rtc rtc(DS1302_CLK_PIN, DS1302_DAT_PIN, DS1302_RST_PIN);
+Ds1302NtpSync ntpSync(rtc);
+
+void setup() {
+  rtc.begin();
+  WiFi.begin(WIFI_SSID, WIFI_PASSWORD);
+  ntpSync.beginNtp("<+03>-3");   // POSIX saat dilimi
+  if (ntpSync.waitForNtp()) ntpSync.sync();
+}
+```
+
+| Örnek | Ne yapar |
+|---|---|
+| [BasicSync](examples/BasicSync/BasicSync.ino) | Modülü bir kez ayarlar, saatini yazar |
+| [OfflineClock](examples/OfflineClock/OfflineClock.ino) | ESP32'nin saatini Wi-Fi olmadan modülden başlatır |
+| [SyncAndMeasure](examples/SyncAndMeasure/SyncAndMeasure.ino) | Farkı ve kaymayı ölçen etkileşimli araç (v1'deki kod) |
+
+## Fonksiyonlar
+
+**`Ds1302Rtc(clk, dat, rst)`** sürücüdür.
+
+| Fonksiyon | Açıklama |
+|---|---|
+| `begin()` | Pinleri ayarlar |
+| `isConnected()` | Kabloları çipin RAM'i üzerinden dener |
+| `read(tm)` | Yerel saati okur; saat durmuşsa ya da hiç ayarlanmamışsa `false` |
+| `set(tm)` | Saati hemen ayarlar |
+| `disableTrickleCharger()` | Şarj edilemeyen CR2032'yi korur |
+
+**`Ds1302NtpSync(rtc)`** saati ayarlar ve ölçer.
+
+| Fonksiyon | Açıklama |
+|---|---|
+| `beginNtp(tz, sunucu1, sunucu2)` | NTP'yi başlatır; sunucular isteğe bağlı |
+| `ntpReady()` / `waitForNtp(ms)` | NTP saatinin gelip gelmediğine bakar / bekler |
+| `sync(&yazilan, &gecikmeUs)` | Saati bir sonraki saniyenin başında yazar; iki çıktı da isteğe bağlı |
+| `measure(sonuc)` | Farkı ms olarak, 15 dakika sonra kaymayı da verir |
+| `restoreSystemTime(tz)` | ESP32'nin saatini modülden ayarlar |
+
+`sync()`, `measure()` ve `restoreSystemTime()` saniyenin başlamasını bekler; her biri yaklaşık 1,5 saniyeye kadar bekletebilir.
+
+## SyncAndMeasure örneği
+
+1. *Dosya → Örnekler → DS1302_NTP_Sync → SyncAndMeasure*'ı aç ve kendi klasörüne kaydet.
+2. İlk beş satıra Wi-Fi adını, şifresini ve pinleri yaz. Biraz aşağıda saat dilimini seç, dili `LANG_TR` yap.
+3. Kartını seç (örneğin *ESP32S3 Dev Module* veya *Deneyap Kart v2*) ve yükle.
+4. Seri monitörü **115200 baud** hızında aç.
+
+Şifren kodun içinde durur: dosyayı paylaşmadan ya da GitHub'a göndermeden önce sil.
+
+### Örnek çıktı
 
 ```text
 ------------------------------------------------------------
-  DS1302 NTP Sync v1.0.0  —  ESP32-S3
+  DS1302 NTP Sync v2.0.0  —  ESP32
 ------------------------------------------------------------
 0) Modül bağlantısı: TAMAM
    Modülün şimdiki saati: 2026-12-13 18:48:02
@@ -88,14 +151,14 @@ Modül 2026-12-13 19:04:29 | fark   -69 ms | kayma günde +8.7 sn (+101 ppm, 0.3
 - **Önemli olan kaymadır:** farkın zaman içinde ne kadar değiştiği. Ucuz modüller genelde günde birkaç saniye kayar (±20–100 ppm). Ortamın sıcaklığı da bunu değiştirir.
 - Saniyeler ilerlemiyorsa kabloları ve modüldeki kristali kontrol et.
 
-## Seri monitör komutları
+### Seri monitör komutları
 
 | Tuş | İşlev |
 |:-:|---|
 | `s` | Saati NTP'den yeniden ayarlar |
 | `h` | Yardımı gösterir |
 
-## Ayarlar
+### Ayarlar
 
 | Ayar | Varsayılan | Açıklama |
 |---|---|---|
@@ -106,7 +169,7 @@ Modül 2026-12-13 19:04:29 | fark   -69 ms | kayma günde +8.7 sn (+101 ppm, 0.3
 | `DS1302_*_PIN` | 10 / 9 / 8 | GPIO numaraları |
 | `MEASURE_INTERVAL_MS` | `10000` | Ölçüm aralığı (ms) |
 
-## Sorun giderme
+### Sorun giderme
 
 | Mesaj | Sebep |
 |---|---|

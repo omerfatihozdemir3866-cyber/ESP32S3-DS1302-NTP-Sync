@@ -1,0 +1,16 @@
+Ds1302Rtc	KEYWORD1
+Ds1302NtpSync	KEYWORD1
+Ds1302Measurement	KEYWORD1
+isConnected	KEYWORD2
+read	KEYWORD2
+set	KEYWORD2
+prepare	KEYWORD2
+start	KEYWORD2
+disableTrickleCharger	KEYWORD2
+rawSeconds	KEYWORD2
+beginNtp	KEYWORD2
+ntpReady	KEYWORD2
+waitForNtp	KEYWORD2
+sync	KEYWORD2
+measure	KEYWORD2
+restoreSystemTime	KEYWORD2
