@@ -1,6 +1,7 @@
 #define DS1302_CLK_PIN 10
 #define DS1302_DAT_PIN 9
 #define DS1302_RST_PIN 8
+#define UTC_OFFSET_MINUTES 180                // Display only: Türkiye UTC+3 = 180, UTC = 0
 
 // Optional example. Install WiFiManager by tzapu (2.0.17).
 // Use a trusted serial console at 115200 to see the temporary setup key.
@@ -9,6 +10,7 @@
 #include <esp_system.h>
 #include "ClockPortal.h"
 #include "Retry.h"
+#include "LocalTime.h"
 
 #include <DS1302_NTP_Sync.h>
 #include <esp_sntp.h>
@@ -29,8 +31,10 @@ bool updateClock() {
 
 void printClock() {
   struct tm t = {};
-  if (rtc.read(t)) Serial.println(&t, "%Y-%m-%d %H:%M:%S UTC");
-  else Serial.println("RTC unavailable");
+  if (rtc.read(t)) {
+    printLocalAndUtc(utcSeconds(t));
+    Serial.println();
+  } else Serial.println("RTC unavailable");
 }
 
 void handleTime(bool online) {

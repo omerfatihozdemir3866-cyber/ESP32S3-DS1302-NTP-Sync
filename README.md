@@ -18,6 +18,8 @@
 
 **Migration.** The DS1302 stores no zone identifier. If an earlier SyncAndMeasure wrote Türkiye time (UTC+3), run BasicSync online once to set UTC before offline use. Otherwise the restored clock can be three hours fast. Convert to local time for display only.
 
+**Local time.** The RTC stores UTC. Examples that print the time show local time with UTC beside it: `2026-12-20 18:00:00 (UTC 2026-12-20 15:00:00)`. Set `UTC_OFFSET_MINUTES` at the top of the sketch. The default is 180 (Türkiye, UTC+3). Use 0 for UTC. Daylight saving changes are not automatic.
+
 ## Set up Wi-Fi from a phone
 
 1. Only [PhoneSetup](examples/PhoneSetup/PhoneSetup.ino) requires **WiFiManager** by tzapu (2.0.17). Install it through Arduino Library Manager. Check the chip and pins before uploading. A successful network sync writes UTC to the RTC.
@@ -127,7 +129,7 @@ void setup() {
 ## The SyncAndMeasure example
 
 1. Open *File → Examples → DS1302_NTP_Sync → SyncAndMeasure* and save it to your sketchbook.
-2. Enter your Wi-Fi name and password and the pins in the first five lines. Time zone and language are a little further down.
+2. Enter your Wi-Fi name and password, the pins and the UTC offset in the first six lines. Language is a little further down.
 3. Choose your board, for example *ESP32S3 Dev Module* or *Deneyap Kart v2*, then upload.
 4. Open the serial monitor at **115200 baud**.
 
@@ -140,19 +142,19 @@ Your password is inside the sketch: remove it before you share the file or push 
   DS1302 NTP Sync v2.0.0  —  ESP32
 ------------------------------------------------------------
 0) Module connection: OK
-   Current module time: 2026-12-13 18:48:02
+   Current module time: 2026-12-13 18:48:02 (UTC 2026-12-13 15:48:02)
 1) Connecting to Wi-Fi
   Wi-Fi network: home-2g ... connected
 2) Getting internet time (NTP)
    Received
 3) Setting the module
-  Written to module: 2026-12-13 18:49:19 (latency 41 µs)
+  Written to module: 2026-12-13 18:49:19 (UTC 2026-12-13 15:49:19) (latency 41 µs)
   Check: offset  -160 ms
 ------------------------------------------------------------
-RTC 2026-12-13 18:49:29 | offset  -161 ms
-RTC 2026-12-13 18:49:39 | offset  -160 ms
+RTC 2026-12-13 18:49:29 (UTC 2026-12-13 15:49:29) | offset  -161 ms
+RTC 2026-12-13 18:49:39 (UTC 2026-12-13 15:49:39) | offset  -160 ms
 ...
-RTC 2026-12-13 19:04:29 | offset   -69 ms | drift +8.7 s/day (+101 ppm, 0.3 h)
+RTC 2026-12-13 19:04:29 (UTC 2026-12-13 16:04:29) | offset   -69 ms | drift +8.7 s/day (+101 ppm, 0.3 h)
 ```
 
 ### Reading the numbers
@@ -174,7 +176,7 @@ RTC 2026-12-13 19:04:29 | offset   -69 ms | drift +8.7 s/day (+101 ppm, 0.3 h)
 |---|---|---|
 | `LANGUAGE` | `LANG_EN` | `LANG_EN` or `LANG_TR` |
 | `WIFI_SSID` / `WIFI_PASSWORD` | — | 2.4 GHz network |
-| `TIME_ZONE` | `UTC0` | POSIX TZ string |
+| `UTC_OFFSET_MINUTES` | `180` | Displayed local time, minutes from UTC |
 | `NTP_SERVER_1/2` | `pool.ntp.org`, `time.google.com` | Time servers |
 | `DS1302_*_PIN` | 10 / 9 / 8 | GPIO numbers |
 | `MEASURE_INTERVAL_MS` | `10000` | Offset measurement interval |

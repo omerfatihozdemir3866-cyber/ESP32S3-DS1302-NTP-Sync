@@ -3,6 +3,7 @@
 #define DS1302_CLK_PIN 10                     // GPIO (Deneyap Kart v2: D13)
 #define DS1302_DAT_PIN 9                      // GPIO (Deneyap Kart v2: D14)
 #define DS1302_RST_PIN 8                      // GPIO (Deneyap Kart v2: D15)
+#define UTC_OFFSET_MINUTES 180                // Display only: Türkiye UTC+3 = 180, UTC = 0
 
 /*
   =====================================================================
@@ -19,7 +20,7 @@
    Board / Kart : any ESP32-S3 (tested: Deneyap Kart v2)
    Core         : Arduino-ESP32 3.x
    Libraries    : DS1302_NTP_Sync
-   Settings     : Wi-Fi and pins at the top of this file, the rest below
+   Settings     : Wi-Fi, pins and UTC offset at the top of this file, the rest below
 
    Copyright (c) 2026 omerfatihozdemir3866-cyber. MIT License, see LICENSE.
   =====================================================================
@@ -29,18 +30,10 @@
 #define LANG_TR 1
 
 // ---------------------------------------------------------------------
-//  Settings / Ayarlar  (Wi-Fi, pins: top of the file / Wi-Fi ve pinler: dosyanın başında)
+//  Settings / Ayarlar  (Wi-Fi, pins, UTC offset: top of the file / dosyanın başında)
 // ---------------------------------------------------------------------
 // Serial monitor language / Seri monitör dili:  LANG_EN  or / veya  LANG_TR
 #define LANGUAGE            LANG_EN
-
-// POSIX time zone / POSIX saat dilimi
-//   Türkiye / Turkey : "<+03>-3"
-//   UTC              : "UTC0"
-//   Central Europe   : "CET-1CEST,M3.5.0,M10.5.0/3"
-//   US Eastern       : "EST5EDT,M3.2.0,M11.1.0"
-// All examples store UTC. Re-sync online once after switching from local time.
-#define TIME_ZONE           "UTC0"
 
 // NTP servers / NTP sunucuları
 #define NTP_SERVER_1        "pool.ntp.org"
@@ -57,6 +50,7 @@
 
 #include <DS1302_NTP_Sync.h>
 #include <WiFi.h>
+#include "LocalTime.h"
 
 Ds1302Rtc rtc(DS1302_CLK_PIN, DS1302_DAT_PIN, DS1302_RST_PIN);
 Ds1302NtpSync ntpSync(rtc);
@@ -64,10 +58,8 @@ Ds1302NtpSync ntpSync(rtc);
 // =====================================================================
 //  Helpers
 // =====================================================================
-static void printTime(const struct tm &t) {
-  Serial.printf("%04d-%02d-%02d %02d:%02d:%02d",
-                t.tm_year + 1900, t.tm_mon + 1, t.tm_mday, t.tm_hour, t.tm_min, t.tm_sec);
-}
+// Local time, with UTC in brackets / Yerel saat, parantez içinde UTC
+static void printTime(const struct tm &t) { printLocalAndUtc(utcSeconds(t)); }
 
 static void line() { Serial.println(F("------------------------------------------------------------")); }
 
@@ -171,7 +163,7 @@ static bool initializeClock() {
   }
 
   Serial.println(TXT("2) İnternet saati alınıyor (NTP)", "2) Getting internet time (NTP)"));
-  ntpSync.beginNtp(TIME_ZONE, NTP_SERVER_1, NTP_SERVER_2);
+  ntpSync.beginNtp("UTC0", NTP_SERVER_1, NTP_SERVER_2);
   if (!ntpSync.waitForNtp()) {
     Serial.println(TXT("   Saat sunucusuna ulaşılamadı.", "   Could not reach the time server."));
     return false;

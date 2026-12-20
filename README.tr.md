@@ -18,6 +18,8 @@
 
 **Eski sürümden geçiş.** DS1302 saat dilimini saklamaz. Önceki SyncAndMeasure Türkiye saati (UTC+3) yazdıysa yeni örneklerle çevrimdışı kullanmadan önce BasicSync ile internet üzerinden bir kez UTC ayarla. Aksi halde saat üç saat ileri görünebilir. Yerel saati yalnızca gösterirken dönüştür.
 
+**Yerel saat.** Modülde UTC saklanır. Saati yazdıran örnekler yerel saati, yanında UTC ile gösterir: `2026-12-20 18:00:00 (UTC 2026-12-20 15:00:00)`. Saat farkını kodun başındaki `UTC_OFFSET_MINUTES` satırından dakika olarak ayarla. Varsayılan 180'dir (Türkiye, UTC+3). Yalnızca UTC için 0 yaz. Yaz saati uygulanan ülkelerde değeri elle değiştirmek gerekir.
+
 ## Telefonla Wi-Fi kurulumu
 
 1. Yalnızca [PhoneSetup örneği](examples/PhoneSetup/PhoneSetup.ino) için Arduino Kütüphane Yöneticisi'nden **WiFiManager** (tzapu, 2.0.17) kur. Yüklemeden önce modülü ve pinleri doğrula. Bu örnek NTP yanıtından sonra RTC'ye UTC yazar.
@@ -127,7 +129,7 @@ void setup() {
 ## SyncAndMeasure örneği
 
 1. *Dosya → Örnekler → DS1302_NTP_Sync → SyncAndMeasure*'ı aç ve kendi klasörüne kaydet.
-2. İlk beş satıra Wi-Fi adını, şifresini ve pinleri yaz. Biraz aşağıda saat dilimini seç, dili `LANG_TR` yap.
+2. İlk altı satıra Wi-Fi adını, şifresini, pinleri ve saat farkını yaz. Biraz aşağıda dili `LANG_TR` yap.
 3. Kartını seç (örneğin *ESP32S3 Dev Module* veya *Deneyap Kart v2*) ve yükle.
 4. Seri monitörü **115200 baud** hızında aç.
 
@@ -140,19 +142,19 @@ void setup() {
   DS1302 NTP Sync v2.0.0  —  ESP32
 ------------------------------------------------------------
 0) Modül bağlantısı: TAMAM
-   Modülün şimdiki saati: 2026-12-13 18:48:02
+   Modülün şimdiki saati: 2026-12-13 18:48:02 (UTC 2026-12-13 15:48:02)
 1) Wi-Fi'ye bağlanılıyor
   Wi-Fi ağı: ev-2g ... bağlandı
 2) İnternet saati alınıyor (NTP)
    Alındı
 3) Saat modüle yazılıyor
-  Modüle yazıldı: 2026-12-13 18:49:19 (gecikme 41 µs)
+  Modüle yazıldı: 2026-12-13 18:49:19 (UTC 2026-12-13 15:49:19) (gecikme 41 µs)
   Kontrol: fark  -160 ms
 ------------------------------------------------------------
-Modül 2026-12-13 18:49:29 | fark  -161 ms
-Modül 2026-12-13 18:49:39 | fark  -160 ms
+Modül 2026-12-13 18:49:29 (UTC 2026-12-13 15:49:29) | fark  -161 ms
+Modül 2026-12-13 18:49:39 (UTC 2026-12-13 15:49:39) | fark  -160 ms
 ...
-Modül 2026-12-13 19:04:29 | fark   -69 ms | kayma günde +8.7 sn (+101 ppm, 0.3 sa)
+Modül 2026-12-13 19:04:29 (UTC 2026-12-13 16:04:29) | fark   -69 ms | kayma günde +8.7 sn (+101 ppm, 0.3 sa)
 ```
 
 ### Sayılar ne anlama geliyor
@@ -174,7 +176,7 @@ Modül 2026-12-13 19:04:29 | fark   -69 ms | kayma günde +8.7 sn (+101 ppm, 0.3
 |---|---|---|
 | `LANGUAGE` | `LANG_EN` | `LANG_EN` veya `LANG_TR` |
 | `WIFI_SSID` / `WIFI_PASSWORD` | — | 2,4 GHz ağ |
-| `TIME_ZONE` | `UTC0` | POSIX saat dilimi |
+| `UTC_OFFSET_MINUTES` | `180` | Ekrandaki yerel saatin UTC'den farkı (dakika) |
 | `NTP_SERVER_1/2` | `pool.ntp.org`, `time.google.com` | Saat sunucuları |
 | `DS1302_*_PIN` | 10 / 9 / 8 | GPIO numaraları |
 | `MEASURE_INTERVAL_MS` | `10000` | Ölçüm aralığı (ms) |

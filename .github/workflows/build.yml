@@ -27,6 +27,8 @@ jobs:
         run: |
           g++ -std=c++11 -Wall -Wextra -Werror tests/phone_retry.cpp -o /tmp/phone-retry
           /tmp/phone-retry
+          g++ -std=c++11 -Wall -Wextra -Werror tests/local_time.cpp -o /tmp/local-time
+          /tmp/local-time
 
   lint:
     name: Arduino library rules
