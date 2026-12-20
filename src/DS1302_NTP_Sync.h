@@ -2,7 +2,7 @@
 // Copyright (c) 2026 omerfatihozdemir3866-cyber. MIT License, see LICENSE.
 #pragma once
 
-#define DS1302_NTP_SYNC_VERSION "2.0.0"
+#define DS1302_NTP_SYNC_VERSION "2.1.3"
 
 #include "Ds1302NtpSync.h"
 #include "Ds1302Rtc.h"
