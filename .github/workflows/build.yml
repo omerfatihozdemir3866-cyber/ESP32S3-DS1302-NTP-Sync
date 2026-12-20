@@ -33,7 +33,7 @@ jobs:
       - uses: arduino/arduino-lint-action@v2
         with:
           project-type: library
-          library-manager: submit
+          compliance: specification
 
   compile:
     name: ${{ matrix.board }} (${{ matrix.lang }})
@@ -64,6 +64,9 @@ jobs:
         run: |
           sed -i -E "s/^(#define LANGUAGE +)LANG_EN$/\1${{ matrix.lang }}/" examples/SyncAndMeasure/SyncAndMeasure.ino
           grep -qE "^#define LANGUAGE +${{ matrix.lang }}$" examples/SyncAndMeasure/SyncAndMeasure.ino
+
+      - name: Install optional PhoneSetup dependency
+        run: arduino-cli lib install "WiFiManager@2.0.17"
 
       - name: Compile all examples
         run: |
