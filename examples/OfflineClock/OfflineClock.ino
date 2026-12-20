@@ -1,9 +1,13 @@
+#define DS1302_CLK_PIN 10                     // GPIO (Deneyap Kart v2: D13)
+#define DS1302_DAT_PIN 9                      // GPIO (Deneyap Kart v2: D14)
+#define DS1302_RST_PIN 8                      // GPIO (Deneyap Kart v2: D15)
+
 // Starts the ESP32's own clock from the DS1302, without Wi-Fi.
 // ESP32'nin saatini Wi-Fi olmadan DS1302'den başlatır.
 // Set the module first with the BasicSync example.
 #include <DS1302_NTP_Sync.h>
 
-Ds1302Rtc rtc(10, 9, 8);   // CLK, DAT, RST (GPIO numbers)
+Ds1302Rtc rtc(DS1302_CLK_PIN, DS1302_DAT_PIN, DS1302_RST_PIN);
 Ds1302NtpSync ntpSync(rtc);
 
 void setup() {

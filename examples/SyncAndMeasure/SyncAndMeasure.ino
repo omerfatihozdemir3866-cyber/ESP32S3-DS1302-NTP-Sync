@@ -1,5 +1,8 @@
 #define WIFI_SSID      "your-wifi-name"       // 2.4 GHz
 #define WIFI_PASSWORD  "your-wifi-password"
+#define DS1302_CLK_PIN 10                     // GPIO (Deneyap Kart v2: D13)
+#define DS1302_DAT_PIN 9                      // GPIO (Deneyap Kart v2: D14)
+#define DS1302_RST_PIN 8                      // GPIO (Deneyap Kart v2: D15)
 
 /*
   =====================================================================
@@ -16,7 +19,7 @@
    Board / Kart : any ESP32-S3 (tested: Deneyap Kart v2)
    Core         : Arduino-ESP32 3.x
    Libraries    : DS1302_NTP_Sync
-   Settings     : Wi-Fi at the top of this file, the rest below
+   Settings     : Wi-Fi and pins at the top of this file, the rest below
 
    Copyright (c) 2026 omerfatihozdemir3866-cyber. MIT License, see LICENSE.
   =====================================================================
@@ -26,7 +29,7 @@
 #define LANG_TR 1
 
 // ---------------------------------------------------------------------
-//  Settings / Ayarlar  (Wi-Fi: top of the file / dosyanın başında)
+//  Settings / Ayarlar  (Wi-Fi, pins: top of the file / Wi-Fi ve pinler: dosyanın başında)
 // ---------------------------------------------------------------------
 // Serial monitor language / Seri monitör dili:  LANG_EN  or / veya  LANG_TR
 #define LANGUAGE            LANG_EN
@@ -41,13 +44,6 @@
 // NTP servers / NTP sunucuları
 #define NTP_SERVER_1        "pool.ntp.org"
 #define NTP_SERVER_2        "time.google.com"
-
-// DS1302 pins as ESP32-S3 GPIO numbers / DS1302 pinleri (ESP32-S3 GPIO numarası)
-// Defaults match Deneyap Kart v2 labels D13 / D14 / D15.
-// Varsayılanlar Deneyap Kart v2'deki D13 / D14 / D15 pinleridir.
-#define DS1302_CLK_PIN      10
-#define DS1302_DAT_PIN      9
-#define DS1302_RST_PIN      8
 
 // How often the offset is measured (ms) / Farkın ölçülme aralığı (ms)
 #define MEASURE_INTERVAL_MS 10000

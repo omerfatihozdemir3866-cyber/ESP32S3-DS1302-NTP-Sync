@@ -1,12 +1,15 @@
 #define WIFI_SSID      "your-wifi-name"       // 2.4 GHz
 #define WIFI_PASSWORD  "your-wifi-password"
+#define DS1302_CLK_PIN 10                     // GPIO (Deneyap Kart v2: D13)
+#define DS1302_DAT_PIN 9                      // GPIO (Deneyap Kart v2: D14)
+#define DS1302_RST_PIN 8                      // GPIO (Deneyap Kart v2: D15)
 
 // Sets the DS1302 from internet time once, then prints the module's time.
 // DS1302'yi bir kez internet saatiyle ayarlar, sonra modülün saatini yazar.
 #include <DS1302_NTP_Sync.h>
 #include <WiFi.h>
 
-Ds1302Rtc rtc(10, 9, 8);   // CLK, DAT, RST (GPIO numbers)
+Ds1302Rtc rtc(DS1302_CLK_PIN, DS1302_DAT_PIN, DS1302_RST_PIN);
 Ds1302NtpSync ntpSync(rtc);
 
 void setup() {

@@ -60,11 +60,14 @@
 ```cpp
 #define WIFI_SSID      "your-wifi-name"
 #define WIFI_PASSWORD  "your-wifi-password"
+#define DS1302_CLK_PIN 10
+#define DS1302_DAT_PIN 9
+#define DS1302_RST_PIN 8
 
 #include <DS1302_NTP_Sync.h>
 #include <WiFi.h>
 
-Ds1302Rtc rtc(10, 9, 8);          // CLK, DAT, RST
+Ds1302Rtc rtc(DS1302_CLK_PIN, DS1302_DAT_PIN, DS1302_RST_PIN);
 Ds1302NtpSync ntpSync(rtc);
 
 void setup() {
@@ -108,7 +111,7 @@ void setup() {
 ## SyncAndMeasure örneği
 
 1. *Dosya → Örnekler → DS1302_NTP_Sync → SyncAndMeasure*'ı aç ve kendi klasörüne kaydet.
-2. İlk iki satıra Wi-Fi adını ve şifresini yaz. Biraz aşağıda saat dilimini ve pinleri seç, dili `LANG_TR` yap.
+2. İlk beş satıra Wi-Fi adını, şifresini ve pinleri yaz. Biraz aşağıda saat dilimini seç, dili `LANG_TR` yap.
 3. Kartını seç (örneğin *ESP32S3 Dev Module* veya *Deneyap Kart v2*) ve yükle.
 4. Seri monitörü **115200 baud** hızında aç.
 

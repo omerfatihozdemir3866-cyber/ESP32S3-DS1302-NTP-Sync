@@ -60,11 +60,14 @@ Most DS1302 examples set the clock to "about now": they write the time whenever 
 ```cpp
 #define WIFI_SSID      "your-wifi-name"
 #define WIFI_PASSWORD  "your-wifi-password"
+#define DS1302_CLK_PIN 10
+#define DS1302_DAT_PIN 9
+#define DS1302_RST_PIN 8
 
 #include <DS1302_NTP_Sync.h>
 #include <WiFi.h>
 
-Ds1302Rtc rtc(10, 9, 8);          // CLK, DAT, RST
+Ds1302Rtc rtc(DS1302_CLK_PIN, DS1302_DAT_PIN, DS1302_RST_PIN);
 Ds1302NtpSync ntpSync(rtc);
 
 void setup() {
@@ -108,7 +111,7 @@ void setup() {
 ## The SyncAndMeasure example
 
 1. Open *File → Examples → DS1302_NTP_Sync → SyncAndMeasure* and save it to your sketchbook.
-2. Enter your Wi-Fi name and password in the first two lines. Time zone, language and pins are a little further down.
+2. Enter your Wi-Fi name and password and the pins in the first five lines. Time zone and language are a little further down.
 3. Choose your board, for example *ESP32S3 Dev Module* or *Deneyap Kart v2*, then upload.
 4. Open the serial monitor at **115200 baud**.
 
