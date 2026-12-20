@@ -1,0 +1,28 @@
+// Sets the DS1302 from internet time once, then prints the module's time.
+// DS1302'yi bir kez internet saatiyle ayarlar, sonra modülün saatini yazar.
+#include <DS1302_NTP_Sync.h>
+#include <WiFi.h>
+
+Ds1302Rtc rtc(10, 9, 8);   // CLK, DAT, RST (GPIO numbers)
+Ds1302NtpSync ntpSync(rtc);
+
+void setup() {
+  Serial.begin(115200);
+  rtc.begin();
+  if (!rtc.isConnected()) {
+    Serial.println("DS1302 not found, check the wiring");
+    return;
+  }
+
+  WiFi.begin("your-wifi-name", "your-wifi-password");
+  ntpSync.beginNtp("UTC0");   // your POSIX time zone, for example "<+03>-3"
+  if (ntpSync.waitForNtp() && ntpSync.sync()) Serial.println("Clock set");
+  else Serial.println("No internet time, the module was not changed");
+}
+
+void loop() {
+  struct tm t;
+  if (rtc.read(t)) Serial.println(&t, "%Y-%m-%d %H:%M:%S");
+  else Serial.println("Clock not set or halted");
+  delay(1000);
+}

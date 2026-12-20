@@ -1,13 +1,13 @@
 <div align="center">
 
-# DS1302 NTP Sync for ESP32-S3
+# DS1302 NTP Sync
 
-**Set a DS1302 real-time clock from internet time with millisecond precision, then measure how much it drifts.**
+**Arduino library for ESP32: sets a DS1302 real-time clock from internet time with millisecond precision, then measures how much it drifts.**
 
 [![Build](https://github.com/omerfatihozdemir3866-cyber/ESP32S3-DS1302-NTP-Sync/actions/workflows/build.yml/badge.svg)](https://github.com/omerfatihozdemir3866-cyber/ESP32S3-DS1302-NTP-Sync/actions/workflows/build.yml)
 ![Board](https://img.shields.io/badge/board-ESP32--S3-E7352C)
 ![Core](https://img.shields.io/badge/arduino--esp32-3.x-00979D)
-![Libraries](https://img.shields.io/badge/libraries-none-brightgreen)
+![Dependencies](https://img.shields.io/badge/dependencies-none-brightgreen)
 ![License](https://img.shields.io/badge/license-MIT-blue)
 
 **English** · [Türkçe](README.tr.md)
@@ -18,20 +18,19 @@
 
 ## Why
 
-Most DS1302 examples set the clock to "about now": they write the time whenever the code happens to run, which leaves the module up to a second off before it has even started drifting. This sketch:
+Most DS1302 examples set the clock to "about now": they write the time whenever the code happens to run, which leaves the module up to a second off before it has even started drifting. This library:
 
-1. Gets the exact time over Wi-Fi from NTP servers.
+1. Gets the exact time from NTP servers.
 2. Halts the DS1302, pre-writes the date, hours and minutes, then waits for the **start of the next second** and writes the seconds at that instant. Writing the seconds also restarts the clock.
-3. Measures the offset between the module and NTP every 10 seconds, in **milliseconds**.
+3. Measures the offset between the module and NTP in **milliseconds**.
 4. After 15 minutes it estimates the module's **daily drift** (seconds/day and ppm), so you know how good your crystal is.
 
 ## Features
 
-- **No libraries.** It includes a small 3-wire DS1302 driver.
-- **English or Turkish** serial output, chosen in `config.h`.
+- **No dependencies.** It includes a small 3-wire DS1302 driver.
+- **Works offline.** The ESP32's clock can be started from the module when there is no internet.
 - **Connection test.** It writes to the chip's RAM and reads it back, so wiring mistakes are caught immediately.
 - **Trickle charger disabled.** This keeps a non-rechargeable CR2032 safe.
-- **Re-sync any time.** Send `s` in the serial monitor.
 - Any POSIX time zone works; the default is Türkiye (UTC+3).
 
 ## Hardware
@@ -48,23 +47,75 @@ Most DS1302 examples set the clock to "about now": they write the time whenever 
 
 > [!IMPORTANT]
 > Power the module from **3.3 V**, not 5 V. The ESP32-S3 pins are not 5 V tolerant.
-> Any free GPIOs can be used; change them in `config.h`.
+> Any free GPIOs can be used. The library was tested on an ESP32-S3; other ESP32 chips should work but are untested.
 
-## Getting started
+## Installation
 
-1. Install the **esp32** board package (3.x) in the Arduino IDE.
-2. Open `DS1302_NTP_Sync/DS1302_NTP_Sync.ino`.
-3. Copy `config.example.h` to **`config.h`** in the same folder. Enter your Wi-Fi name and password, and pick your time zone and language.
-4. Choose your board, for example *ESP32S3 Dev Module* or *Deneyap Kart v2*, then upload.
-5. Open the serial monitor at **115200 baud**.
+**Arduino IDE:** download this repository with *Code → Download ZIP*, then choose *Sketch → Include Library → Add .ZIP Library*. You also need the **esp32** board package (3.x).
+
+**PlatformIO:** add `https://github.com/omerfatihozdemir3866-cyber/ESP32S3-DS1302-NTP-Sync.git` to `lib_deps`. This has not been tested; it needs a platform with arduino-esp32 3.x.
+
+## Quick start
+
+```cpp
+#include <DS1302_NTP_Sync.h>
+#include <WiFi.h>
+
+Ds1302Rtc rtc(10, 9, 8);          // CLK, DAT, RST
+Ds1302NtpSync ntpSync(rtc);
+
+void setup() {
+  rtc.begin();
+  WiFi.begin("wifi-name", "wifi-password");
+  ntpSync.beginNtp("UTC0");      // POSIX time zone
+  if (ntpSync.waitForNtp()) ntpSync.sync();
+}
+```
+
+| Example | What it does |
+|---|---|
+| [BasicSync](examples/BasicSync/BasicSync.ino) | Sets the module once and prints its time |
+| [OfflineClock](examples/OfflineClock/OfflineClock.ino) | Starts the ESP32's clock from the module, without Wi-Fi |
+| [SyncAndMeasure](examples/SyncAndMeasure/SyncAndMeasure.ino) | Interactive tool that measures offset and drift (the v1 sketch) |
+
+## API
+
+**`Ds1302Rtc(clk, dat, rst)`** is the driver.
+
+| Function | Description |
+|---|---|
+| `begin()` | Configures the pins |
+| `isConnected()` | Tests the wiring through the chip's RAM |
+| `read(tm)` | Reads local time; `false` if the clock is halted or was never set |
+| `set(tm)` | Sets the clock right away |
+| `disableTrickleCharger()` | Protects a non-rechargeable CR2032 |
+
+**`Ds1302NtpSync(rtc)`** sets and measures the clock.
+
+| Function | Description |
+|---|---|
+| `beginNtp(tz, server1, server2)` | Starts NTP; the servers are optional |
+| `ntpReady()` / `waitForNtp(ms)` | Checks or waits for NTP time |
+| `sync(&written, &latencyUs)` | Writes the time on the next second boundary; both outputs are optional |
+| `measure(result)` | Offset in ms, and drift after 15 minutes |
+| `restoreSystemTime(tz)` | Sets the ESP32's clock from the module |
+
+`sync()`, `measure()` and `restoreSystemTime()` wait for a second to begin, so each can block for up to about 1.5 s.
+
+## The SyncAndMeasure example
+
+1. Open *File → Examples → DS1302_NTP_Sync → SyncAndMeasure* and save it to your sketchbook.
+2. Copy `config.example.h` to **`config.h`** in the same folder. Enter your Wi-Fi name and password, and pick your time zone and language.
+3. Choose your board, for example *ESP32S3 Dev Module* or *Deneyap Kart v2*, then upload.
+4. Open the serial monitor at **115200 baud**.
 
 `config.h` is git-ignored, so your Wi-Fi password never ends up in a repository.
 
-## Example output
+### Example output
 
 ```text
 ------------------------------------------------------------
-  DS1302 NTP Sync v1.0.0  —  ESP32-S3
+  DS1302 NTP Sync v2.0.0  —  ESP32
 ------------------------------------------------------------
 0) Module connection: OK
    Current module time: 2026-12-13 18:48:02
@@ -88,14 +139,14 @@ RTC 2026-12-13 19:04:29 | offset   -69 ms | drift +8.7 s/day (+101 ppm, 0.3 h)
 - **Drift** is what matters: it is the change in offset over time. A typical cheap module drifts a few seconds per day (±20–100 ppm), and warmer or colder rooms change it.
 - If the seconds do not advance, check the wiring and the crystal on the module.
 
-## Serial commands
+### Serial commands
 
 | Key | Action |
 |:-:|---|
 | `s` | Set the clock again from NTP |
 | `h` | Show help |
 
-## Configuration
+### Configuration
 
 | Setting | Default | Description |
 |---|---|---|
@@ -106,7 +157,7 @@ RTC 2026-12-13 19:04:29 | offset   -69 ms | drift +8.7 s/day (+101 ppm, 0.3 h)
 | `DS1302_*_PIN` | 10 / 9 / 8 | GPIO numbers |
 | `MEASURE_INTERVAL_MS` | `10000` | Offset measurement interval |
 
-## Troubleshooting
+### Troubleshooting
 
 | Message | Cause |
 |---|---|
