@@ -8,7 +8,7 @@
 ![Board](https://img.shields.io/badge/board-ESP32--S3-E7352C)
 ![Core](https://img.shields.io/badge/arduino--esp32-3.x-00979D)
 ![Libraries](https://img.shields.io/badge/libraries-none-brightgreen)
-![License](https://img.shields.io/badge/license-all%20rights%20reserved-lightgrey)
+![License](https://img.shields.io/badge/license-MIT-blue)
 
 **English** · [Türkçe](README.tr.md)
 
@@ -117,8 +117,8 @@ RTC 2026-12-13 19:04:29 | offset   -69 ms | drift +8.7 s/day (+101 ppm, 0.3 h)
 
 ## Project
 
-Made by **Nebula Team** as part of the *Deneyap Teams Term 2026* SmartDesk project.
+Made by [omerfatihozdemir3866-cyber](https://github.com/omerfatihozdemir3866-cyber).
 
 ## License
 
-Copyright © 2026 Nebula Team. **All rights reserved.** See [LICENSE](LICENSE).
+Copyright © 2026 [omerfatihozdemir3866-cyber](https://github.com/omerfatihozdemir3866-cyber). Released under the [MIT License](LICENSE).
