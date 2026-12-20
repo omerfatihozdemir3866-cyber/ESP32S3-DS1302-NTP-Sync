@@ -117,8 +117,8 @@ Modül 2026-12-13 19:04:29 | fark   -69 ms | kayma günde +8.7 sn (+101 ppm, 0.3
 
 ## Proje
 
-**Nebula Takımı** tarafından *Deneyap Takımlar Dönemi 2026* SmartDesk projesi kapsamında hazırlanmıştır.
+[omerfatihozdemir3866-cyber](https://github.com/omerfatihozdemir3866-cyber) tarafından hazırlanmıştır.
 
 ## Lisans
 
-Telif hakkı © 2026 Nebula Takımı. **Tüm hakları saklıdır.** Ayrıntılar için [LICENSE](LICENSE).
+Telif hakkı © 2026 [omerfatihozdemir3866-cyber](https://github.com/omerfatihozdemir3866-cyber). **Tüm hakları saklıdır.** Ayrıntılar için [LICENSE](LICENSE).

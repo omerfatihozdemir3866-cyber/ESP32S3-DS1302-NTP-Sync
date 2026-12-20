@@ -117,8 +117,8 @@ RTC 2026-12-13 19:04:29 | offset   -69 ms | drift +8.7 s/day (+101 ppm, 0.3 h)
 
 ## Project
 
-Made by **Nebula Team** as part of the *Deneyap Teams Term 2026* SmartDesk project.
+Made by [omerfatihozdemir3866-cyber](https://github.com/omerfatihozdemir3866-cyber).
 
 ## License
 
-Copyright © 2026 Nebula Team. **All rights reserved.** See [LICENSE](LICENSE).
+Copyright © 2026 [omerfatihozdemir3866-cyber](https://github.com/omerfatihozdemir3866-cyber). **All rights reserved.** See [LICENSE](LICENSE).

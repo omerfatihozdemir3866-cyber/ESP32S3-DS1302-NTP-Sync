@@ -15,7 +15,7 @@
    Libraries    : none / ek kütüphane gerekmez
    Settings     : config.h  (copy of config.example.h)
 
-   Copyright (c) 2026 Nebula Team. All rights reserved. See LICENSE.
+   Copyright (c) 2026 omerfatihozdemir3866-cyber. All rights reserved. See LICENSE.
   =====================================================================
 */
 
