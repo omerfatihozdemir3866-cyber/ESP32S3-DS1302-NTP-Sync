@@ -23,6 +23,10 @@ jobs:
         run: |
           g++ -std=c++11 -Wall -Wextra -Werror -Itests/host -Isrc src/Ds1302Rtc.cpp tests/host/rtc.cpp -o /tmp/test-rtc
           /tmp/test-rtc
+      - name: Check PhoneSetup retry timing
+        run: |
+          g++ -std=c++11 -Wall -Wextra -Werror tests/phone_retry.cpp -o /tmp/phone-retry
+          /tmp/phone-retry
 
   lint:
     name: Arduino library rules

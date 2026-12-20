@@ -16,12 +16,15 @@
 
 ---
 
+**Migration.** The DS1302 stores no zone identifier. If an earlier SyncAndMeasure wrote Türkiye time (UTC+3), run BasicSync online once to set UTC before offline use. Otherwise the restored clock can be three hours fast. Convert to local time for display only.
+
 ## Set up Wi-Fi from a phone
 
 1. Only [PhoneSetup](examples/PhoneSetup/PhoneSetup.ino) requires **WiFiManager** by tzapu (2.0.17). Install it through Arduino Library Manager. Check the chip and pins before uploading. A successful network sync writes UTC to the RTC.
 2. Open a trusted serial monitor at 115200 baud and restart. If saved Wi-Fi fails, join the printed `RTC-Clock-Setup-…` network using its temporary key. Stay connected even if your phone reports no internet.
 3. Open [192.168.4.1](http://192.168.4.1/) if the portal does not appear. Choose EN or TR, select your 2.4 GHz network, enter its password and tap **Connect**. Credentials are stored on the ESP32. No home Wi-Fi password goes into the sketch.
 4. The setup window lasts 180 seconds. Restart to retry. A valid RTC remains readable during setup and offline. Keep serial logs private. Phone setup still needs a physical hardware test.
+5. After the portal closes or Wi-Fi drops, PhoneSetup retries a saved network immediately and every 30 seconds while offline. No extra attempts run during setup. Restart to provision if no network is saved.
 
 ## Why
 
@@ -38,7 +41,7 @@ Most DS1302 examples set the clock to "about now": they write the time whenever 
 - **Works offline.** The ESP32's clock can be started from the module when there is no internet.
 - **Connection test.** It writes to the chip's RAM and reads it back, so wiring mistakes are caught immediately.
 - **Trickle charger disabled.** This keeps a non-rechargeable CR2032 safe.
-- Any POSIX time zone works; the default is Türkiye (UTC+3).
+- All examples default to UTC.
 
 ## Hardware
 
@@ -171,7 +174,7 @@ RTC 2026-12-13 19:04:29 | offset   -69 ms | drift +8.7 s/day (+101 ppm, 0.3 h)
 |---|---|---|
 | `LANGUAGE` | `LANG_EN` | `LANG_EN` or `LANG_TR` |
 | `WIFI_SSID` / `WIFI_PASSWORD` | — | 2.4 GHz network |
-| `TIME_ZONE` | `<+03>-3` | POSIX TZ string |
+| `TIME_ZONE` | `UTC0` | POSIX TZ string |
 | `NTP_SERVER_1/2` | `pool.ntp.org`, `time.google.com` | Time servers |
 | `DS1302_*_PIN` | 10 / 9 / 8 | GPIO numbers |
 | `MEASURE_INTERVAL_MS` | `10000` | Offset measurement interval |

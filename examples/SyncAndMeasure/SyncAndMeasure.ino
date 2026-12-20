@@ -39,7 +39,8 @@
 //   UTC              : "UTC0"
 //   Central Europe   : "CET-1CEST,M3.5.0,M10.5.0/3"
 //   US Eastern       : "EST5EDT,M3.2.0,M11.1.0"
-#define TIME_ZONE           "<+03>-3"
+// All examples store UTC. Re-sync online once after switching from local time.
+#define TIME_ZONE           "UTC0"
 
 // NTP servers / NTP sunucuları
 #define NTP_SERVER_1        "pool.ntp.org"

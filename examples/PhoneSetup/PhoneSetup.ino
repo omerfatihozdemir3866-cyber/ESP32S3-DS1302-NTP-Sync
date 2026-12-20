@@ -1,14 +1,19 @@
+#define DS1302_CLK_PIN 10
+#define DS1302_DAT_PIN 9
+#define DS1302_RST_PIN 8
+
 // Optional example. Install WiFiManager by tzapu (2.0.17).
 // Use a trusted serial console at 115200 to see the temporary setup key.
 #include <WiFi.h>
 #include <WiFiManager.h>
 #include <esp_system.h>
 #include "ClockPortal.h"
+#include "Retry.h"
 
 #include <DS1302_NTP_Sync.h>
 #include <esp_sntp.h>
 // CLK, DAT, RST. Change these GPIOs to match your wiring.
-Ds1302Rtc rtc(10, 9, 8);
+Ds1302Rtc rtc(DS1302_CLK_PIN, DS1302_DAT_PIN, DS1302_RST_PIN);
 Ds1302NtpSync ntp(rtc);
 
 void startClock() {
@@ -69,14 +74,20 @@ void loop() {
   static uint32_t report = 0;
   if (millis() - report >= 1000UL) {
     report = millis();
-    if (manager.getConfigPortalActive()) {
+    static SavedNetworkRetry retry;
+    const bool portal = manager.getConfigPortalActive();
+    const bool online = WiFi.status() == WL_CONNECTED;
+    if (retry.due(report, portal, online) && manager.getWiFiIsSaved()) {
+      WiFi.begin();  // saved station credentials, no new portal or blocking wait
+    }
+    if (portal) {
       static uint32_t reminder = 0;
       if (millis() - reminder >= 15000UL) {
         reminder = millis();
         announcePortal();
       }
     } else {
-      handleTime(WiFi.status() == WL_CONNECTED);
+      handleTime(online);
     }
     printClock();
   }
