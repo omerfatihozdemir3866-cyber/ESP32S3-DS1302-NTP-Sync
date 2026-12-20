@@ -3,6 +3,7 @@
 #include <WiFi.h>
 #include <WiFiManager.h>
 #include <esp_system.h>
+#include "ClockPortal.h"
 
 #include <DS1302_NTP_Sync.h>
 #include <esp_sntp.h>
@@ -50,7 +51,7 @@ void setup() {
   startClock();
   WiFi.mode(WIFI_STA);
   WiFi.setAutoReconnect(true);
-  snprintf(setupName, sizeof setupName, "RTC-Setup-%06X",
+  snprintf(setupName, sizeof setupName, "RTC-Clock-Setup-%06X",
            unsigned(ESP.getEfuseMac() & 0xffffffULL));
   snprintf(setupKey, sizeof setupKey, "%08X%08X",
            unsigned(esp_random()), unsigned(esp_random()));
@@ -58,6 +59,7 @@ void setup() {
   manager.setConnectTimeout(12);
   manager.setConfigPortalBlocking(false);
   manager.setConfigPortalTimeout(180);
+  installClockPortal(manager, setupName);
   manager.autoConnect(setupName, setupKey);
   if (manager.getConfigPortalActive()) announcePortal();
 }
