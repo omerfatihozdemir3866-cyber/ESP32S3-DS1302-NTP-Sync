@@ -1,3 +1,6 @@
+#define WIFI_SSID      "your-wifi-name"       // 2.4 GHz
+#define WIFI_PASSWORD  "your-wifi-password"
+
 /*
   =====================================================================
    DS1302 NTP Sync - SyncAndMeasure example
@@ -13,7 +16,7 @@
    Board / Kart : any ESP32-S3 (tested: Deneyap Kart v2)
    Core         : Arduino-ESP32 3.x
    Libraries    : DS1302_NTP_Sync
-   Settings     : config.h  (copy of config.example.h)
+   Settings     : Wi-Fi at the top of this file, the rest below
 
    Copyright (c) 2026 omerfatihozdemir3866-cyber. MIT License, see LICENSE.
   =====================================================================
@@ -22,12 +25,32 @@
 #define LANG_EN 0
 #define LANG_TR 1
 
-#if __has_include("config.h")
-  #include "config.h"
-#else
-  #include "config.example.h"
-  #define USING_EXAMPLE_CONFIG 1
-#endif
+// ---------------------------------------------------------------------
+//  Settings / Ayarlar  (Wi-Fi: top of the file / dosyanın başında)
+// ---------------------------------------------------------------------
+// Serial monitor language / Seri monitör dili:  LANG_EN  or / veya  LANG_TR
+#define LANGUAGE            LANG_EN
+
+// POSIX time zone / POSIX saat dilimi
+//   Türkiye / Turkey : "<+03>-3"
+//   UTC              : "UTC0"
+//   Central Europe   : "CET-1CEST,M3.5.0,M10.5.0/3"
+//   US Eastern       : "EST5EDT,M3.2.0,M11.1.0"
+#define TIME_ZONE           "<+03>-3"
+
+// NTP servers / NTP sunucuları
+#define NTP_SERVER_1        "pool.ntp.org"
+#define NTP_SERVER_2        "time.google.com"
+
+// DS1302 pins as ESP32-S3 GPIO numbers / DS1302 pinleri (ESP32-S3 GPIO numarası)
+// Defaults match Deneyap Kart v2 labels D13 / D14 / D15.
+// Varsayılanlar Deneyap Kart v2'deki D13 / D14 / D15 pinleridir.
+#define DS1302_CLK_PIN      10
+#define DS1302_DAT_PIN      9
+#define DS1302_RST_PIN      8
+
+// How often the offset is measured (ms) / Farkın ölçülme aralığı (ms)
+#define MEASURE_INTERVAL_MS 10000
 
 #if LANGUAGE == LANG_TR
   #define TXT(tr, en) tr
@@ -122,13 +145,6 @@ void setup() {
   Serial.printf("  DS1302 NTP Sync v%s  —  ESP32\n", DS1302_NTP_SYNC_VERSION);
   line();
 
-#ifdef USING_EXAMPLE_CONFIG
-  Serial.println(TXT("!! config.h bulunamadı; örnek ayarlar kullanılıyor.\n"
-                     "   config.example.h dosyasını config.h olarak kopyalayıp düzenleyin.",
-                     "!! config.h not found; using example settings.\n"
-                     "   Copy config.example.h to config.h and edit it."));
-#endif
-
   Serial.print(TXT("0) Modül bağlantısı: ", "0) Module connection: "));
   if (!rtc.isConnected()) {
     Serial.println(TXT("YOK", "NOT FOUND"));
@@ -147,8 +163,8 @@ void setup() {
 
   Serial.println(TXT("1) Wi-Fi'ye bağlanılıyor", "1) Connecting to Wi-Fi"));
   if (!connectWiFi()) {
-    Serial.println(TXT("   Ağ adını ve şifreyi config.h'de kontrol edin (yalnızca 2,4 GHz).",
-                       "   Check the network name and password in config.h (2.4 GHz only)."));
+    Serial.println(TXT("   Ağ adını ve şifreyi dosyanın başında kontrol edin (yalnızca 2,4 GHz).",
+                       "   Check the network name and password at the top of the file (2.4 GHz only)."));
     return;
   }
 

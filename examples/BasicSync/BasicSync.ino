@@ -1,3 +1,6 @@
+#define WIFI_SSID      "your-wifi-name"       // 2.4 GHz
+#define WIFI_PASSWORD  "your-wifi-password"
+
 // Sets the DS1302 from internet time once, then prints the module's time.
 // DS1302'yi bir kez internet saatiyle ayarlar, sonra modülün saatini yazar.
 #include <DS1302_NTP_Sync.h>
@@ -14,7 +17,7 @@ void setup() {
     return;
   }
 
-  WiFi.begin("your-wifi-name", "your-wifi-password");
+  WiFi.begin(WIFI_SSID, WIFI_PASSWORD);
   ntpSync.beginNtp("UTC0");   // your POSIX time zone, for example "<+03>-3"
   if (ntpSync.waitForNtp() && ntpSync.sync()) Serial.println("Clock set");
   else Serial.println("No internet time, the module was not changed");

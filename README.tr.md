@@ -58,6 +58,9 @@
 ## Hızlı başlangıç
 
 ```cpp
+#define WIFI_SSID      "your-wifi-name"
+#define WIFI_PASSWORD  "your-wifi-password"
+
 #include <DS1302_NTP_Sync.h>
 #include <WiFi.h>
 
@@ -66,7 +69,7 @@ Ds1302NtpSync ntpSync(rtc);
 
 void setup() {
   rtc.begin();
-  WiFi.begin("wifi-adi", "wifi-sifresi");
+  WiFi.begin(WIFI_SSID, WIFI_PASSWORD);
   ntpSync.beginNtp("<+03>-3");   // POSIX saat dilimi
   if (ntpSync.waitForNtp()) ntpSync.sync();
 }
@@ -105,11 +108,11 @@ void setup() {
 ## SyncAndMeasure örneği
 
 1. *Dosya → Örnekler → DS1302_NTP_Sync → SyncAndMeasure*'ı aç ve kendi klasörüne kaydet.
-2. `config.example.h` dosyasını aynı klasöre **`config.h`** adıyla kopyala. Wi-Fi adını ve şifresini yaz, saat dilimini seç ve dili `LANG_TR` yap.
+2. İlk iki satıra Wi-Fi adını ve şifresini yaz. Biraz aşağıda saat dilimini ve pinleri seç, dili `LANG_TR` yap.
 3. Kartını seç (örneğin *ESP32S3 Dev Module* veya *Deneyap Kart v2*) ve yükle.
 4. Seri monitörü **115200 baud** hızında aç.
 
-`config.h` git tarafından yok sayılır; Wi-Fi şifren hiçbir depoya gitmez.
+Şifren kodun içinde durur: dosyayı paylaşmadan ya da GitHub'a göndermeden önce sil.
 
 ### Örnek çıktı
 

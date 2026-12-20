@@ -50,9 +50,10 @@ jobs:
           arduino-cli core update-index --additional-urls "$URL"
           arduino-cli core install esp32:esp32@3.3.6 --additional-urls "$URL"
 
-      - name: Create config.h from the example
+      - name: Select the language
         run: |
-          sed "s/LANG_EN$/${{ matrix.lang }}/" examples/SyncAndMeasure/config.example.h > examples/SyncAndMeasure/config.h
+          sed -i -E "s/^(#define LANGUAGE +)LANG_EN$/\1${{ matrix.lang }}/" examples/SyncAndMeasure/SyncAndMeasure.ino
+          grep -qE "^#define LANGUAGE +${{ matrix.lang }}$" examples/SyncAndMeasure/SyncAndMeasure.ino
 
       - name: Compile all examples
         run: |
