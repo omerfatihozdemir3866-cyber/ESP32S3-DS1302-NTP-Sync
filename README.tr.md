@@ -25,7 +25,7 @@
 1. Yalnızca [PhoneSetup örneği](examples/PhoneSetup/PhoneSetup.ino) için Arduino Kütüphane Yöneticisi'nden **WiFiManager** (tzapu, 2.0.17) kur. Yüklemeden önce modülü ve pinleri doğrula. Bu örnek NTP yanıtından sonra RTC'ye UTC yazar.
 2. Seri monitörü 115200 baud ile aç ve kartı yeniden başlat. Kayıtlı ağa bağlanamazsa seri monitördeki `RTC-Clock-Setup-…` ağına telefonla katıl. Aynı ekranda yazan geçici anahtarı kullan. Telefon internet olmadığı için uyarırsa bağlı kal.
 3. Sayfa açılmazsa [192.168.4.1](http://192.168.4.1/) adresini aç. TR / EN ile dili seç. 2,4 GHz ağını seçip parolanı gir ve **Bağlan** düğmesine dokun. Bilgiler ESP32'de saklanır. Ev ağının şifresi kaynak koduna yazılmaz.
-4. Kurulum süresi 180 saniyedir. Gerekirse kartı yeniden başlat. Geçerli RTC saati portal açıkken ve internet yokken okunur. Seri çıktıyı paylaşma. Telefonla kurulum henüz fiziksel kart üzerinde denenmedi.
+4. Kurulum süresi 180 saniyedir. Gerekirse kartı yeniden başlat. Geçerli RTC saati portal açıkken ve internet yokken okunur. Seri çıktıyı paylaşma.
 5. Portal kapandığında veya bağlantı kesildiğinde PhoneSetup kayıtlı ağı hemen, ardından 30 saniyede bir dener. Portal açıkken ek deneme yapmaz. Ağ kaydı yoksa kurulum için kartı yeniden başlat.
 
 ## Neden
@@ -59,13 +59,13 @@
 
 > [!IMPORTANT]
 > Modülü **5 V'a değil 3,3 V'a** bağla. ESP32-S3 pinleri 5 V'a dayanıklı değildir.
-> Boştaki herhangi bir GPIO kullanılabilir. Kod ESP32-S3'te denendi; diğer ESP32'lerde de çalışması beklenir ama denenmedi.
+> Boştaki herhangi bir GPIO kullanılabilir. Kod ESP32-S3'te denendi; diğer ESP32'lerde de çalışması beklenir.
 
 ## Kurulum
 
 **Arduino IDE:** bu depoyu *Code → Download ZIP* ile indir, sonra *Taslak → Kütüphane Ekle → .ZIP Kitaplığı Ekle*'yi seç. **esp32** kart paketi (3.x) de kurulu olmalı.
 
-**PlatformIO:** `lib_deps` içine `https://github.com/omerfatihozdemir3866-cyber/ESP32S3-DS1302-NTP-Sync.git` ekle. Bu yol denenmedi; arduino-esp32 3.x kullanan bir platform gerekir.
+**PlatformIO:** `lib_deps` içine `https://github.com/omerfatihozdemir3866-cyber/ESP32S3-DS1302-NTP-Sync.git` ekle. arduino-esp32 3.x kullanan bir platform gerekir.
 
 ## 1.x sürümünden geçiş
 

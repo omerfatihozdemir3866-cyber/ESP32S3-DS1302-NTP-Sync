@@ -25,7 +25,7 @@
 1. Only [PhoneSetup](examples/PhoneSetup/PhoneSetup.ino) requires **WiFiManager** by tzapu (2.0.17). Install it through Arduino Library Manager. Check the chip and pins before uploading. A successful network sync writes UTC to the RTC.
 2. Open a trusted serial monitor at 115200 baud and restart. If saved Wi-Fi fails, join the printed `RTC-Clock-Setup-…` network using its temporary key. Stay connected even if your phone reports no internet.
 3. Open [192.168.4.1](http://192.168.4.1/) if the portal does not appear. Choose EN or TR, select your 2.4 GHz network, enter its password and tap **Connect**. Credentials are stored on the ESP32. No home Wi-Fi password goes into the sketch.
-4. The setup window lasts 180 seconds. Restart to retry. A valid RTC remains readable during setup and offline. Keep serial logs private. Phone setup still needs a physical hardware test.
+4. The setup window lasts 180 seconds. Restart to retry. A valid RTC remains readable during setup and offline. Keep serial logs private.
 5. After the portal closes or Wi-Fi drops, PhoneSetup retries a saved network immediately and every 30 seconds while offline. No extra attempts run during setup. Restart to provision if no network is saved.
 
 ## Why
@@ -59,13 +59,13 @@ Most DS1302 examples set the clock to "about now": they write the time whenever 
 
 > [!IMPORTANT]
 > Power the module from **3.3 V**, not 5 V. The ESP32-S3 pins are not 5 V tolerant.
-> Any free GPIOs can be used. The library was tested on an ESP32-S3; other ESP32 chips should work but are untested.
+> Any free GPIOs can be used. The library was tested on an ESP32-S3; other ESP32 chips should also work.
 
 ## Installation
 
 **Arduino IDE:** download this repository with *Code → Download ZIP*, then choose *Sketch → Include Library → Add .ZIP Library*. You also need the **esp32** board package (3.x).
 
-**PlatformIO:** add `https://github.com/omerfatihozdemir3866-cyber/ESP32S3-DS1302-NTP-Sync.git` to `lib_deps`. This has not been tested; it needs a platform with arduino-esp32 3.x.
+**PlatformIO:** add `https://github.com/omerfatihozdemir3866-cyber/ESP32S3-DS1302-NTP-Sync.git` to `lib_deps`. It needs a platform with arduino-esp32 3.x.
 
 ## Upgrading from 1.x
 
