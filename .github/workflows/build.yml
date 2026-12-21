@@ -40,6 +40,7 @@ jobs:
         with:
           project-type: library
           compliance: specification
+          library-manager: update
 
   compile:
     name: ${{ matrix.board }} (${{ matrix.lang }})
